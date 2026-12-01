@@ -35,6 +35,18 @@
       cat: "Telecomunicaciones", img: "tel_switch", anio: 2025, dur: "3 semanas", team: "4 técnicos",
       desc: "Radioenlace entre la planta y la cantera para transmisión de datos y videovigilancia.",
       tareas: ["Instalación de torre y antenas", "Enlace punto a punto de 12 km", "Pruebas de estabilidad"] },
+    { e: "pacasmayo", ll: [-7.243, -79.133], dep: "Cajamarca", lugar: "Tembladera, Cajamarca", titulo: "Cantera Tembladera",
+      cat: "Residuos", img: "obra1", anio: 2024, dur: "3 meses", team: "12 operarios",
+      desc: "Limpieza de accesos y eliminación de material de descarte en la zona de cantera.",
+      tareas: ["Limpieza de vías de acceso", "Retiro de material de descarte", "Control de polvo y señalización"] },
+    { e: "pacasmayo", ll: [-5.268, -80.680], dep: "Piura", lugar: "Catacaos, Piura", titulo: "Almacén de productos terminados",
+      cat: "Telecomunicaciones", img: "almacen", anio: 2025, dur: "1 mes", team: "5 técnicos",
+      desc: "Red wifi industrial y cámaras para el control de despacho del almacén.",
+      tareas: ["Wifi industrial en todo el almacén", "Cámaras en zona de carga", "Integración con red de planta"] },
+    { e: "pacasmayo", ll: [-12.106, -76.983], dep: "Lima", lugar: "Santiago de Surco, Lima", titulo: "Oficina corporativa Lima",
+      cat: "Telecomunicaciones", img: "analisis", anio: 2024, dur: "2 semanas", team: "4 técnicos",
+      desc: "Reordenamiento de cableado y mantenimiento del cuarto de comunicaciones.",
+      tareas: ["Peinado y etiquetado de cableado", "Mantenimiento de racks", "Pruebas de red"] },
     { e: "dino", ll: [-8.112, -79.029], dep: "La Libertad", lugar: "Trujillo, La Libertad", titulo: "Centro de distribución Trujillo",
       cat: "Telecomunicaciones", img: "almacen", anio: 2024, dur: "2 meses", team: "8 técnicos",
       desc: "Tendido de fibra óptica entre naves y cobertura wifi para la zona de despacho.",
@@ -106,42 +118,33 @@
     pause: '<path d="M9 5v14M15 5v14"/>',
   };
 
-  // ---------- Mapa: solo el Perú dibujado por departamentos ----------
+  // ---------- Mapa real: calles y satélite ----------
   const bounds = L.geoJSON(window.PERU_GEO).getBounds();
   const map = L.map("clientMap", {
-    zoomControl: true, scrollWheelZoom: false, attributionControl: false,
-    renderer: L.svg({ padding: 1.5 }),
-    minZoom: 4.5, maxZoom: 10, zoomSnap: 0.25, zoomDelta: 0.5,
-    maxBounds: bounds.pad(0.4), maxBoundsViscosity: 0.8,
+    zoomControl: true, scrollWheelZoom: false,
+    minZoom: 5, maxZoom: 17, zoomSnap: 0.5, zoomDelta: 1,
+    maxBounds: bounds.pad(0.5), maxBoundsViscosity: 0.8,
   });
-  const fitPeru = () => map.fitBounds(bounds, { padding: [16, 16] });
+  map.attributionControl.setPrefix(false);
+  const fitPeru = () => map.fitBounds(bounds, { padding: [10, 10] });
   fitPeru();
-  // La rueda del mouse solo hace zoom después de hacer clic en el mapa
   map.on("click", () => map.scrollWheelZoom.enable());
   map.getContainer().addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
 
+  const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+  const capas = {
+    "Mapa": L.tileLayer(ESRI + "World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, attribution: "Tiles &copy; Esri" }),
+    "Satélite": L.layerGroup([
+      L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, attribution: "Imagery &copy; Esri" }),
+      L.tileLayer(ESRI + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17 }),
+    ]),
+  };
+  capas["Mapa"].addTo(map);
+  L.control.layers(capas, null, { position: "topright", collapsed: false }).addTo(map);
+
   const activeDeps = new Set(P.map(p => p.dep));
-  const baseStyle = f => ({
-    color: "#ffffff", weight: 1.2, fillOpacity: 1,
-    fillColor: activeDeps.has(f.properties.n) ? "#cde5ec" : "#e7eef3",
-  });
-
-  const depLayer = L.geoJSON(window.PERU_GEO, {
-    style: baseStyle,
-    onEachFeature: (f, layer) => {
-      const n = f.properties.n;
-      const c = P.filter(p => p.dep === n).length;
-      layer.bindTooltip(`<strong>${depLabel(n)}</strong>${c ? `<br>${c} proyecto${c > 1 ? "s" : ""}` : ""}`,
-        { sticky: true, className: "deptip", direction: "top", offset: [0, -10] });
-      layer.on({
-        mouseover: e => e.target.setStyle({ fillColor: c ? "#a6d6de" : "#d8e3ea" }),
-        mouseout: e => depLayer.resetStyle(e.target),
-        click: e => { stop(); map.flyToBounds(e.target.getBounds(), { padding: [40, 40], duration: 1 }); },
-      });
-    },
-  }).addTo(map);
-
-  L.geoJSON(window.PERU_GEO, { style: { color: "#34445e", weight: 1.4, fill: false, opacity: .3 }, interactive: false }).addTo(map);
+  // Contorno del Perú
+  L.geoJSON(window.PERU_GEO, { style: { color: "#1fa2a6", weight: 1, fill: false, opacity: .45 }, interactive: false }).addTo(map);
 
   // ---------- Sede JCK ----------
   const SEDE = [-12.275, -76.870];
@@ -153,8 +156,11 @@
   // ---------- Marcadores ----------
   const pinIcon = (p, active) => L.divIcon({
     className: "",
-    html: `<span class="mpin${active ? " is-active" : ""}" style="--c:${COLOR[p.cat]}"><span>${EMPRESAS[p.e].ini}</span></span>`,
-    iconSize: [34, 34], iconAnchor: [17, 17],
+    html: `<span class="gpin${active ? " is-active" : ""}" style="--c:${COLOR[p.cat]}">
+      <svg viewBox="0 0 32 44"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 43 16 43s15-16 15-27.2C31 7.6 24.3 1 16 1z"/>
+      <circle cx="16" cy="16" r="10.5" fill="#fff"/>
+      <text x="16" y="19.6" text-anchor="middle">${EMPRESAS[p.e].ini}</text></svg></span>`,
+    iconSize: [32, 44], iconAnchor: [16, 43], tooltipAnchor: [0, -38],
   });
 
   const hoverCard = p => {
@@ -172,11 +178,11 @@
   const lines = [];
   const markers = P.map((p, i) => {
     const m = L.marker(p.ll, { icon: pinIcon(p, false), riseOnHover: true }).addTo(map);
-    m.bindTooltip(hoverCard(p), { direction: "top", offset: [0, -18], className: "hcard-tip", opacity: 1 });
+    m.bindTooltip(hoverCard(p), { direction: "top", offset: [0, 0], className: "hcard-tip", opacity: 1 });
     m.on("mouseover", () => { stop(); show(i, false, true); });
     m.on("click", () => { stop(); show(i, true); });
-    lines.push(L.polyline([SEDE, p.ll], { color: COLOR[p.cat], weight: 1.2, opacity: .28, dashArray: "3 6", interactive: false }).addTo(map));
-    m._label = L.tooltip({ permanent: true, direction: "right", offset: [18, 0], className: "mlabel", interactive: false })
+    lines.push(L.polyline([SEDE, p.ll], { color: COLOR[p.cat], weight: 1.5, opacity: .35, dashArray: "4 7", interactive: false }).addTo(map));
+    m._label = L.tooltip({ permanent: true, direction: "right", offset: [14, -22], className: "mlabel", interactive: false })
       .setLatLng(p.ll).setContent(EMPRESAS[p.e].nombre);
     m._visible = true;
     return m;
@@ -185,7 +191,7 @@
   // Al acercar el mapa aparecen los nombres de las empresas
   const hint = document.getElementById("mapHint");
   const updateLabels = () => {
-    const near = map.getZoom() >= 6.75;
+    const near = map.getZoom() >= 7.5;
     markers.forEach(m => { if (near && m._visible) m._label.addTo(map); else m._label.remove(); });
     hint.classList.toggle("is-hidden", near);
   };
@@ -209,7 +215,7 @@
     b.classList.add("is-active");
     const f = b.dataset.f;
     P.forEach((p, i) => {
-      const ok = f === "all" || p.cat === f;
+      const ok = f === "all" || p.cat === f || f === "e:" + p.e;
       list.children[i].hidden = !ok;
       markers[i]._visible = ok;
       if (ok) { markers[i].addTo(map); lines[i].addTo(map); }
@@ -263,7 +269,8 @@
       list.scrollTo({ top: li.offsetTop - list.offsetTop - 40, behavior: "smooth" });
       current = i;
     }
-    if (!noFly) map.flyTo(p.ll, zoomIn ? 8.5 : 7, { duration: 1.3 });
+    if (!noFly) map.flyTo(p.ll, zoomIn ? 13 : 9, { duration: 1.6 });
+    $("cpGmaps").href = `https://www.google.com/maps/search/?api=1&query=${p.ll[0]},${p.ll[1]}`;
   }
 
   // ---------- Recorrido automático ----------
