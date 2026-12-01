@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/clientes.css">
 </head>
 <body>
 
@@ -211,40 +212,75 @@
     </div>
   </section>
 
-  <!-- ================= CLIENTES PRINCIPALES + MAPA ================= -->
+  <!-- ================= CLIENTES PRINCIPALES + MAPA DEL PERÚ ================= -->
   <section class="section clients" id="clientes">
     <div class="container">
       <div class="head reveal">
         <span class="eyebrow">Clientes principales</span>
-        <h2 class="title">Presentes en el <span class="grad">norte del Perú</span></h2>
-        <p class="lead">Empresas líderes del sector cementero, distribución y agroindustria azucarera confían en nuestro trabajo. Pasa el cursor sobre cada cliente para ver qué hicimos.</p>
+        <h2 class="title">Trabajamos en todo el <span class="grad">Perú</span></h2>
+        <p class="lead">Acércate a cada punto del mapa para conocer la empresa, la sede y el servicio que realizamos.</p>
       </div>
 
-      <div class="clients__chips reveal" id="clientChips"></div>
+      <div class="cstats reveal">
+        <div class="cstat"><strong id="stClientes">0</strong><span>Clientes</span></div>
+        <div class="cstat"><strong id="stProyectos">0</strong><span>Proyectos</span></div>
+        <div class="cstat"><strong id="stDeps">0</strong><span>Departamentos</span></div>
+        <div class="cstat cstat--legend">
+          <span class="legend"><i style="--c:#2e86c1"></i>Telecomunicaciones</span>
+          <span class="legend"><i style="--c:#3db27a"></i>Eliminación de desperdicios</span>
+        </div>
+      </div>
 
       <div class="clients__wrap reveal">
-        <div class="clients__map" id="clientMap"></div>
+        <!-- Lista de empresas -->
+        <aside class="clist">
+          <div class="clist__filters" id="clFilters">
+            <button class="clf is-active" data-f="all">Todos</button>
+            <button class="clf" data-f="Telecomunicaciones">Telecom</button>
+            <button class="clf" data-f="Residuos">Residuos</button>
+          </div>
+          <ul class="clist__items" id="clItems"></ul>
+        </aside>
 
-        <aside class="clients__panel">
-          <div class="cpanel" id="cpanel">
-            <div class="cpanel__media"><img id="cpImg" src="assets/img/seguridad.jpg" alt=""><span class="cpanel__cat" id="cpCat"></span></div>
-            <div class="cpanel__body">
-              <span class="cpanel__client" id="cpClient"></span>
-              <h3 id="cpTitle"></h3>
-              <p class="cpanel__place" id="cpPlace"></p>
-              <p id="cpDesc"></p>
-              <ul class="cpanel__tasks" id="cpTasks"></ul>
+        <!-- Mapa -->
+        <div class="clients__mapbox">
+          <div class="clients__map" id="clientMap"></div>
+          <div class="maptools">
+            <button class="cnav" id="cPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="cnav cnav--play" id="cPlay" aria-label="Pausar recorrido"><svg viewBox="0 0 24 24" id="cPlayIcon"><path d="M9 5v14M15 5v14"/></svg></button>
+            <button class="cnav" id="cNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+            <button class="cnav" id="cHome" aria-label="Ver todo el Perú"><svg viewBox="0 0 24 24"><path d="M4 4h6M4 4v6M20 4h-6M20 4v6M4 20h6M4 20v-6M20 20h-6M20 20v-6"/></svg></button>
+          </div>
+          <div class="maphint" id="mapHint">Pasa el cursor sobre un punto o usa la rueda para acercarte</div>
+        </div>
+
+        <!-- Ficha del proyecto -->
+        <article class="cpanel" id="cpanel">
+          <div class="cpanel__media">
+            <img id="cpImg" src="assets/img/seguridad.jpg" alt="">
+            <span class="cpanel__cat" id="cpCat"></span>
+          </div>
+          <div class="cpanel__body">
+            <div class="cpanel__head">
+              <span class="cpanel__logo" id="cpLogo"></span>
+              <div>
+                <span class="cpanel__client" id="cpClient"></span>
+                <span class="cpanel__sector" id="cpSector"></span>
+              </div>
+            </div>
+            <h3 id="cpTitle"></h3>
+            <p class="cpanel__place"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="cpPlace"></span></p>
+            <p class="cpanel__desc" id="cpDesc"></p>
+            <ul class="cpanel__tasks" id="cpTasks"></ul>
+            <div class="cpanel__meta">
+              <div><small>Año</small><strong id="cpYear"></strong></div>
+              <div><small>Duración</small><strong id="cpDur"></strong></div>
+              <div><small>Equipo</small><strong id="cpTeam"></strong></div>
             </div>
           </div>
-          <div class="clients__nav">
-            <button class="cnav" id="cPrev" aria-label="Anterior">‹</button>
-            <div class="clients__dots" id="cDots"></div>
-            <button class="cnav" id="cNext" aria-label="Siguiente">›</button>
-            <button class="cnav cnav--play" id="cPlay" aria-label="Pausar recorrido">❚❚</button>
-          </div>
-        </aside>
+        </article>
       </div>
-      <p class="note">* Ubicaciones y trabajos referenciales de ejemplo. Las marcas pertenecen a sus respectivos propietarios.</p>
+      <p class="note">* Empresas, sedes y trabajos referenciales de ejemplo. Las marcas pertenecen a sus respectivos propietarios.</p>
     </div>
   </section>
 
@@ -347,6 +383,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="js/main.js"></script>
+  <script src="assets/data/peru-geo.js"></script>
   <script src="js/clientes.js"></script>
 </body>
 </html>
