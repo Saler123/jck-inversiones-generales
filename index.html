@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -210,8 +211,45 @@
     </div>
   </section>
 
-  <!-- ================= CLIENTES / TESTIMONIOS ================= -->
-  <section class="section section--soft" id="clientes">
+  <!-- ================= CLIENTES PRINCIPALES + MAPA ================= -->
+  <section class="section clients" id="clientes">
+    <div class="container">
+      <div class="head reveal">
+        <span class="eyebrow">Clientes principales</span>
+        <h2 class="title">Presentes en el <span class="grad">norte del Perú</span></h2>
+        <p class="lead">Empresas líderes del sector cementero, distribución y agroindustria azucarera confían en nuestro trabajo. Pasa el cursor sobre cada cliente para ver qué hicimos.</p>
+      </div>
+
+      <div class="clients__chips reveal" id="clientChips"></div>
+
+      <div class="clients__wrap reveal">
+        <div class="clients__map" id="clientMap"></div>
+
+        <aside class="clients__panel">
+          <div class="cpanel" id="cpanel">
+            <div class="cpanel__media"><img id="cpImg" src="assets/img/seguridad.jpg" alt=""><span class="cpanel__cat" id="cpCat"></span></div>
+            <div class="cpanel__body">
+              <span class="cpanel__client" id="cpClient"></span>
+              <h3 id="cpTitle"></h3>
+              <p class="cpanel__place" id="cpPlace"></p>
+              <p id="cpDesc"></p>
+              <ul class="cpanel__tasks" id="cpTasks"></ul>
+            </div>
+          </div>
+          <div class="clients__nav">
+            <button class="cnav" id="cPrev" aria-label="Anterior">‹</button>
+            <div class="clients__dots" id="cDots"></div>
+            <button class="cnav" id="cNext" aria-label="Siguiente">›</button>
+            <button class="cnav cnav--play" id="cPlay" aria-label="Pausar recorrido">❚❚</button>
+          </div>
+        </aside>
+      </div>
+      <p class="note">* Ubicaciones y trabajos referenciales de ejemplo. Las marcas pertenecen a sus respectivos propietarios.</p>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIOS ================= -->
+  <section class="section section--soft" id="testimonios">
     <div class="container">
       <div class="head reveal">
         <span class="eyebrow">Confían en nosotros</span>
@@ -230,9 +268,6 @@
           <p>“El cableado de nuestras oficinas quedó impecable y la red funciona sin caídas.”</p>
           <footer><img src="assets/img/analisis.jpg" alt=""><div><strong>Gerencia</strong><span>Pyme de servicios · Pachacámac</span></div></footer>
         </blockquote>
-      </div>
-      <div class="logos reveal">
-        <span>CLIENTE 1</span><span>CLIENTE 2</span><span>CLIENTE 3</span><span>CLIENTE 4</span><span>CLIENTE 5</span>
       </div>
     </div>
   </section>
@@ -310,6 +345,8 @@
     <svg viewBox="0 0 24 24"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.6L2 22l4.5-1.2A11 11 0 1 0 20.5 3.5zM12 20a8 8 0 0 1-4.1-1.1l-.3-.2-2.7.7.7-2.6-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.2-.2-.4-.3z"/></svg>
   </a>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="js/main.js"></script>
+  <script src="js/clientes.js"></script>
 </body>
 </html>
